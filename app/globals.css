@@ -3,6 +3,79 @@
 @tailwind utilities;
 
 @layer base {
+  /* Theme palette as RGB triplets (see tailwind.config.ts). Dark is the
+     default; the toggle sets data-theme on <html> and the browser's own
+     color-scheme preference is deliberately ignored. */
+  :root,
+  [data-theme='dark'] {
+    color-scheme: dark;
+    --ink: 255 255 255;
+    --line: 255 255 255;
+    --frost-100: 238 247 255;
+    --frost-200: 214 236 255;
+    --frost-300: 169 214 255;
+    --night-800: 16 26 58;
+    --night-900: 10 17 40;
+    --night-950: 5 10 26;
+    --holly-50: 236 253 243;
+    --holly-400: 61 220 132;
+    --holly-800: 11 77 40;
+    --holly-900: 6 48 26;
+    --berry-300: 255 138 138;
+    --berry-800: 110 10 18;
+    --berry-900: 69 6 11;
+    --gold-200: 255 241 184;
+    --gold-300: 255 226 122;
+    --gold-700: 138 101 8;
+    --page-bg: #050a1a;
+    --page-glow-1: rgba(61, 220, 132, 0.18);
+    --page-glow-2: rgba(225, 29, 46, 0.22);
+    --page-glow-3: rgba(212, 160, 23, 0.12);
+    --panel-top: rgba(16, 26, 58, 0.96);
+    --panel-bottom: rgba(5, 10, 26, 0.97);
+    --panel-drop: rgba(0, 0, 0, 0.5);
+    --gold-text: linear-gradient(180deg, #fff6cf 0%, #ffe27a 35%, #d4a017 70%, #fff1b8 100%);
+    --gold-text-shadow: rgba(0, 0, 0, 0.6);
+    --hero-shadow: 0 0.15rem 0.4rem #000;
+    --flake: #ffffff;
+    --flake-glow: rgba(255, 255, 255, 0.8);
+  }
+
+  /* Snow day: white panels, navy ink, deeper reds/greens/golds for contrast. */
+  [data-theme='light'] {
+    color-scheme: light;
+    --ink: 19 32 63;
+    --line: 19 32 63;
+    --frost-100: 19 32 63;
+    --frost-200: 43 58 94;
+    --frost-300: 74 90 128;
+    --night-800: 255 255 255;
+    --night-900: 245 249 255;
+    --night-950: 238 244 251;
+    --holly-50: 6 48 26;
+    --holly-400: 12 122 60;
+    --holly-800: 205 238 219;
+    --holly-900: 217 243 228;
+    --berry-300: 179 18 31;
+    --berry-800: 253 220 224;
+    --berry-900: 253 226 229;
+    --gold-200: 122 80 0;
+    --gold-300: 150 98 0;
+    --gold-700: 246 227 166;
+    --page-bg: #eaf2fb;
+    --page-glow-1: rgba(61, 220, 132, 0.22);
+    --page-glow-2: rgba(225, 29, 46, 0.16);
+    --page-glow-3: rgba(212, 160, 23, 0.18);
+    --panel-top: #ffffff;
+    --panel-bottom: #f1f6fd;
+    --panel-drop: rgba(19, 32, 63, 0.18);
+    --gold-text: linear-gradient(180deg, #c8900a 0%, #a8740a 40%, #7a5200 75%, #b07c0c 100%);
+    --gold-text-shadow: rgba(255, 255, 255, 0.7);
+    --hero-shadow: 0 0.1rem 0.35rem rgba(255, 255, 255, 0.9);
+    --flake: #b9d4f0;
+    --flake-glow: rgba(90, 130, 180, 0.45);
+  }
+
   html {
     /* Everything is sized in rem, and rem tracks the viewport, so the board
        fills a portrait tablet (and scales on anything else) without scrolling. */
@@ -12,21 +85,21 @@
   body {
     @apply font-sans text-frost-100;
     background:
-      radial-gradient(ellipse at 50% -10%, rgba(61, 220, 132, 0.18), transparent 55%),
-      radial-gradient(ellipse at 100% 100%, rgba(225, 29, 46, 0.22), transparent 50%),
-      radial-gradient(ellipse at 0% 80%, rgba(212, 160, 23, 0.12), transparent 45%),
-      #050a1a;
+      radial-gradient(ellipse at 50% -10%, var(--page-glow-1), transparent 55%),
+      radial-gradient(ellipse at 100% 100%, var(--page-glow-2), transparent 50%),
+      radial-gradient(ellipse at 0% 80%, var(--page-glow-3), transparent 45%),
+      var(--page-bg);
     overflow: hidden;
   }
 }
 
 @layer components {
   .gold-text {
-    background: linear-gradient(180deg, #fff6cf 0%, #ffe27a 35%, #d4a017 70%, #fff1b8 100%);
+    background: var(--gold-text);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    filter: drop-shadow(0 0.15rem 0.35rem rgba(0, 0, 0, 0.6));
+    filter: drop-shadow(0 0.15rem 0.35rem var(--gold-text-shadow));
   }
 
   /* Candy-cane striped frame around each panel. */
@@ -39,22 +112,26 @@
       #e11d2e 0 0.7rem,
       #fff 0.7rem 1.4rem
     );
-    box-shadow: 0 0 1.6rem rgba(225, 29, 46, 0.35), 0 0.6rem 1.5rem rgba(0, 0, 0, 0.5);
+    box-shadow: 0 0 1.6rem rgba(225, 29, 46, 0.35), 0 0.6rem 1.5rem var(--panel-drop);
   }
   .candy-frame.green {
     background: repeating-linear-gradient(-45deg, #0f7a3d 0 0.7rem, #fff 0.7rem 1.4rem);
-    box-shadow: 0 0 1.6rem rgba(61, 220, 132, 0.3), 0 0.6rem 1.5rem rgba(0, 0, 0, 0.5);
+    box-shadow: 0 0 1.6rem rgba(61, 220, 132, 0.3), 0 0.6rem 1.5rem var(--panel-drop);
   }
   .candy-frame.gold {
     background: repeating-linear-gradient(-45deg, #d4a017 0 0.7rem, #fff8dc 0.7rem 1.4rem);
-    box-shadow: 0 0 1.6rem rgba(245, 197, 66, 0.35), 0 0.6rem 1.5rem rgba(0, 0, 0, 0.5);
+    box-shadow: 0 0 1.6rem rgba(245, 197, 66, 0.35), 0 0.6rem 1.5rem var(--panel-drop);
   }
   .candy-inner {
     border-radius: 0.85rem;
     height: 100%;
     background:
-      linear-gradient(180deg, rgba(16, 26, 58, 0.96), rgba(5, 10, 26, 0.97));
+      linear-gradient(180deg, var(--panel-top), var(--panel-bottom));
     overflow: hidden;
+  }
+
+  .hero-shadow {
+    text-shadow: var(--hero-shadow);
   }
 
   .panel-title {
@@ -110,11 +187,11 @@
 .flake {
   position: fixed;
   top: 0;
-  color: white;
+  color: var(--flake);
   pointer-events: none;
   z-index: 50;
   animation: snowfall linear infinite;
-  text-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+  text-shadow: 0 0 6px var(--flake-glow);
   will-change: transform;
 }
 

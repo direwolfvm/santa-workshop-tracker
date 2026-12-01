@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { Mountains_of_Christmas, Inter, Berkshire_Swash } from 'next/font/google'
 import './globals.css'
+import { themeBootScript } from '@/components/ThemeToggle'
 
 const festive = Mountains_of_Christmas({ subsets: ['latin'], weight: ['400', '700'], variable: '--font-festive' })
 const display = Berkshire_Swash({ subsets: ['latin'], weight: '400', variable: '--font-display' })
@@ -24,7 +25,15 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${festive.variable} ${display.variable} ${sans.variable}`}>
+    <html
+      lang="en"
+      data-theme="dark"
+      className={`${festive.variable} ${display.variable} ${sans.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
+      </head>
       <body>{children}</body>
     </html>
   )

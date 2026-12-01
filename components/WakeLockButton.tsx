@@ -137,7 +137,7 @@ export default function WakeLockButton() {
       className={`flex items-center gap-[0.35rem] rounded-full px-[0.6rem] py-[0.15rem] font-sans text-[0.8rem] font-semibold transition ${
         on
           ? 'bg-gold-500/15 text-gold-300 ring-1 ring-gold-400/40'
-          : 'text-frost-300/45 ring-1 ring-white/10 hover:text-frost-200/80'
+          : 'text-frost-300/45 ring-1 ring-line/10 hover:text-frost-200/80'
       }`}
     >
       <span

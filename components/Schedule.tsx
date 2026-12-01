@@ -7,7 +7,7 @@ import { Panel } from './Decorations'
 const STATE_BADGE: Record<ItemState, { label: string; cls: string } | null> = {
   done: null,
   now: { label: 'Now', cls: 'bg-berry-500 text-white shadow-[0_0_0.7rem_rgba(225,29,46,0.9)] animate-pulse' },
-  next: { label: 'Next', cls: 'bg-gold-400 text-night-950' },
+  next: { label: 'Next', cls: 'bg-gold-400 text-coal' },
   later: null,
 }
 
@@ -44,7 +44,7 @@ export default function Schedule({ now }: { now: Date }) {
                 </span>
                 <span className="text-[1.4rem] leading-none">{item.icon}</span>
                 <span className="min-w-0 flex-1">
-                  <span className={`line-clamp-2 text-[1.02rem] font-semibold leading-tight ${item.special ? 'text-gold-300' : 'text-white'}`}>
+                  <span className={`line-clamp-2 text-[1.02rem] font-semibold leading-tight ${item.special ? 'text-gold-300' : 'text-ink'}`}>
                     {item.title}
                   </span>
                   <span className="block truncate text-[0.88rem] text-frost-300/80">{item.where}</span>
@@ -73,7 +73,7 @@ export default function Schedule({ now }: { now: Date }) {
               </span>
               <span className="text-[1.4rem] leading-none">{item.icon}</span>
               <span className="min-w-0 flex-1">
-                <span className="line-clamp-2 text-[1.02rem] font-semibold leading-tight text-white">{item.title}</span>
+                <span className="line-clamp-2 text-[1.02rem] font-semibold leading-tight text-ink">{item.title}</span>
                 <span className="block truncate text-[0.88rem] text-frost-300/80">
                   {formatTime(item.start)} &middot; {item.where}
                 </span>

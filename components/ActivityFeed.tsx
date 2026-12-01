@@ -9,7 +9,7 @@ const STATUS_STYLE: Record<Activity['status'], string> = {
   'On track': 'bg-holly-800 text-holly-50 ring-1 ring-holly-400',
   'In progress': 'bg-sky-700 text-white',
   Testing: 'bg-violet-700 text-white',
-  Delayed: 'bg-amber-500 text-night-950',
+  Delayed: 'bg-amber-500 text-coal',
   Escalated: 'bg-berry-500 text-white',
 }
 
@@ -17,7 +17,7 @@ function Row({ a, isNew }: { a: Activity; isNew: boolean }) {
   return (
     <li
       key={a.id}
-      className={`flex gap-[0.9rem] border-b border-white/10 px-[1rem] py-[0.4rem] ${isNew ? 'feed-new' : ''}`}
+      className={`flex gap-[0.9rem] border-b border-line/10 px-[1rem] py-[0.4rem] ${isNew ? 'feed-new' : ''}`}
     >
       <div className="flex w-[4.6rem] shrink-0 flex-col items-center">
         <span className="text-[1.9rem] leading-none">{a.icon}</span>
@@ -34,7 +34,7 @@ function Row({ a, isNew }: { a: Activity; isNew: boolean }) {
             {a.status}
           </span>
         </div>
-        <div className="mt-[0.15rem] text-[1.15rem] font-semibold leading-tight text-white">{a.what}</div>
+        <div className="mt-[0.15rem] text-[1.15rem] font-semibold leading-tight text-ink">{a.what}</div>
         <div className="mt-[0.12rem] flex gap-[0.4rem] text-[0.92rem] leading-tight text-frost-200/90">
           <span className="shrink-0">📍 {a.where}</span>
           <span className="truncate italic text-holly-400">— {a.why}</span>

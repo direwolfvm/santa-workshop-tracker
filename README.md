@@ -2,7 +2,7 @@
 
 A wall display for Santa's Workshop, in the spirit of [Next Train Home](https://nexttrainhome.info): a countdown to midnight on Christmas morning, a live feed of (made-up) elf activity, the day's schedule with upcoming events, and alerts, including live North Pole weather turned into sleigh flight status.
 
-Built for a portrait tablet on a wall (tested at 768×1024 and 800×1280). Everything is sized in `rem` and `rem` tracks the viewport, so it scales to other screens without scrolling. Double-tap toggles full screen. The "Keep awake" button in the bottom-right corner holds a screen wake lock; the choice is remembered per device, and if the browser refuses the first request (some need a tap first), the next tap anywhere retries.
+Built for a portrait tablet on a wall (tested at 768×1024 and 800×1280). Everything is sized in `rem` and `rem` tracks the viewport, so it scales to other screens without scrolling. Double-tap toggles full screen. The "Keep awake" button in the bottom-right corner holds a screen wake lock; the choice is remembered per device, and if the browser refuses the first request (some need a tap first), the next tap anywhere retries. The toggle in the bottom-left corner switches between the night (dark, the default) and snow day (light) themes; it ignores the browser's light/dark preference and is remembered per device.
 
 ## How it works
 

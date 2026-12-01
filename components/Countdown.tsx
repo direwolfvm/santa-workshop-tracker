@@ -10,7 +10,7 @@ function Tile({ value, label }: { value: number; label: string }) {
           {value.toString().padStart(2, '0')}
         </span>
       </div>
-      <span className="mt-[0.3rem] font-festive text-[1.3rem] font-bold uppercase tracking-wider text-gold-300">
+      <span className="mt-[0.3rem] hero-shadow font-festive text-[1.3rem] font-bold uppercase tracking-wider text-gold-300">
         {label}
       </span>
     </div>
@@ -42,7 +42,7 @@ export default function Countdown({ now }: { now: Date }) {
               <span className="live-dot inline-block h-[0.75rem] w-[0.75rem] rounded-full bg-holly-400" />
               Live from 90&deg;N
             </div>
-            <div className="text-[1.15rem] text-frost-200/90">{dateLabel}</div>
+            <div className="hero-shadow text-[1.15rem] text-frost-200/90">{dateLabel}</div>
           </div>
           <div className="text-right">
             <div className="text-[1.05rem] font-bold uppercase tracking-[0.2em] text-berry-300">Workshop time</div>
@@ -53,7 +53,7 @@ export default function Countdown({ now }: { now: Date }) {
         <h1 className="mt-[-0.4rem] text-center font-display text-[3.9rem] leading-[1.05] gold-text">
           North Pole Live
         </h1>
-        <p className="font-festive text-[1.6rem] font-bold text-frost-100 [text-shadow:0_0.15rem_0.4rem_#000]">
+        <p className="font-festive text-[1.6rem] font-bold text-frost-100 hero-shadow">
           {c.isChristmas ? '✨ Santa has made his rounds! ✨' : 'Countdown to Christmas morning'}
         </p>
 

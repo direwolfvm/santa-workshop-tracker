@@ -7,6 +7,7 @@ import Schedule from '@/components/Schedule'
 import Alerts from '@/components/Alerts'
 import { LightString, Snowfall } from '@/components/Decorations'
 import WakeLockButton from '@/components/WakeLockButton'
+import ThemeToggle from '@/components/ThemeToggle'
 
 function useNow(): Date | null {
   const [now, setNow] = useState<Date | null>(null)
@@ -44,6 +45,9 @@ export default function Page() {
             </div>
           </div>
           <footer className="relative flex shrink-0 items-center justify-center px-[0.9rem] pb-[0.4rem]">
+            <span className="absolute left-[0.9rem] top-1/2 -translate-y-[60%]">
+              <ThemeToggle />
+            </span>
             <span className="font-festive text-[1.05rem] font-bold text-frost-300/70">
               {'\u{1F384}'} North Pole Department of Merriment {'·'} Updates every few seconds {'\u{1F384}'}
             </span>
