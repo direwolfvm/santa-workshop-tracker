@@ -1,11 +1,12 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import Countdown from '@/components/Countdown'
 import ActivityFeed from '@/components/ActivityFeed'
 import Schedule from '@/components/Schedule'
 import Alerts from '@/components/Alerts'
 import { LightString, Snowfall } from '@/components/Decorations'
+import WakeLockButton from '@/components/WakeLockButton'
 
 function useNow(): Date | null {
   const [now, setNow] = useState<Date | null>(null)
@@ -17,33 +18,8 @@ function useNow(): Date | null {
   return now
 }
 
-/** Keep a wall-mounted tablet awake; the request needs a tap on some browsers. */
-function useWakeLock() {
-  const lock = useRef<{ release: () => Promise<void> } | null>(null)
-  useEffect(() => {
-    async function request() {
-      try {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        lock.current = await (navigator as any).wakeLock?.request('screen')
-      } catch {
-        // Not supported or not allowed yet.
-      }
-    }
-    request()
-    const onVisible = () => document.visibilityState === 'visible' && request()
-    document.addEventListener('visibilitychange', onVisible)
-    document.addEventListener('click', request)
-    return () => {
-      document.removeEventListener('visibilitychange', onVisible)
-      document.removeEventListener('click', request)
-      lock.current?.release()
-    }
-  }, [])
-}
-
 export default function Page() {
   const now = useNow()
-  useWakeLock()
 
   return (
     <main
@@ -67,8 +43,13 @@ export default function Page() {
               <Alerts now={now} />
             </div>
           </div>
-          <footer className="shrink-0 pb-[0.4rem] text-center font-festive text-[1.05rem] font-bold text-frost-300/70">
-            {'\u{1F384}'} Official broadcast of the North Pole Department of Merriment {'·'} Updates every few seconds {'\u{1F384}'}
+          <footer className="relative flex shrink-0 items-center justify-center px-[0.9rem] pb-[0.4rem]">
+            <span className="font-festive text-[1.05rem] font-bold text-frost-300/70">
+              {'\u{1F384}'} North Pole Department of Merriment {'·'} Updates every few seconds {'\u{1F384}'}
+            </span>
+            <span className="absolute right-[0.9rem] top-1/2 -translate-y-[60%]">
+              <WakeLockButton />
+            </span>
           </footer>
         </>
       ) : (
