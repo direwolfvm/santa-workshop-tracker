@@ -13,6 +13,12 @@ updates:
       # workflows). Bump them together with the runtime, not on their own.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
+      # TypeScript 7 is blocked by typescript-eslint via eslint-config-next, and
+      # Tailwind 4 needs a config migration. Take both as deliberate upgrades.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "tailwindcss"
+        update-types: ["version-update:semver-major"]
     open-pull-requests-limit: 5
   - package-ecosystem: github-actions
     directory: /
