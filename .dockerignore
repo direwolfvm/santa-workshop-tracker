@@ -1,0 +1,12 @@
+.git
+.github
+.gitignore
+.DS_Store
+.env
+.env.*
+*.env
+node_modules
+.next
+out
+tests
+coverage

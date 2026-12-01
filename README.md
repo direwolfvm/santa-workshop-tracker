@@ -1,0 +1,32 @@
+# North Pole Live
+
+A wall display for Santa's Workshop, in the spirit of [Next Train Home](https://nexttrainhome.info): a countdown to midnight on Christmas morning, a live feed of (made-up) elf activity, the day's schedule with upcoming events, and alerts, including live North Pole weather turned into sleigh flight status.
+
+Built for a portrait tablet on a wall (tested at 768×1024 and 800×1280). Everything is sized in `rem` and `rem` tracks the viewport, so it scales to other screens without scrolling. Double-tap toggles full screen; the page asks for a screen wake lock.
+
+## How it works
+
+- **Countdown** (`lib/christmas.ts`): counts to 00:00 on December 25 in the viewer's time zone; shows "Merry Christmas!" all day on the 25th, then rolls to next year.
+- **Activity feed** (`lib/feed.ts`): a new item every 18 seconds, generated from templates with a seeded PRNG keyed on the time slot. Every display shows the same feed with no server state.
+- **Schedule** (`lib/schedule.ts`): a daily workshop rhythm (varies by day), advent door openings, and dated events through Christmas Eve liftoff and beyond.
+- **Alerts** (`lib/alerts.ts`): rotating workshop disruptions every 45 minutes, plus real conditions at 90°N from [Open-Meteo](https://open-meteo.com) via `/api/weather` (no key needed).
+- The header illustration (`public/workshop.jpg`) was generated with OpenAI's image API.
+
+## Develop
+
+```sh
+npm install
+npm run dev        # http://localhost:3000
+npm test           # vitest
+npm run typecheck
+```
+
+No environment variables or secrets are needed.
+
+## Deploy
+
+- **Live:** https://santa.nexttrainhome.info (Cloud Run service `santa-workshop`, project `permitting-ai-helper`, region `us-east4`).
+- **How:** pushes to `main` run `.github/workflows/deploy.yml`, which authenticates with Workload Identity Federation as `santa-workshop-deployer`, runs `cloudbuild.yaml` (build, push to Artifact Registry tagged with the build ID, `gcloud run deploy` as `santa-workshop-runtime`), then curls the health URL.
+- **Manual deploy:** `gcloud builds submit --config cloudbuild.yaml --project permitting-ai-helper`
+- **Health:** https://santa.nexttrainhome.info/api/health
+- **DNS:** `santa.nexttrainhome.info` is a CNAME to `ghs.googlehosted.com.` (DreamHost), with a Cloud Run domain mapping.

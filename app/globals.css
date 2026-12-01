@@ -1,0 +1,189 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    /* Everything is sized in rem, and rem tracks the viewport, so the board
+       fills a portrait tablet (and scales on anything else) without scrolling. */
+    font-size: clamp(10px, min(2.05vw, 1.32vh), 26px);
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    @apply font-sans text-frost-100;
+    background:
+      radial-gradient(ellipse at 50% -10%, rgba(61, 220, 132, 0.18), transparent 55%),
+      radial-gradient(ellipse at 100% 100%, rgba(225, 29, 46, 0.22), transparent 50%),
+      radial-gradient(ellipse at 0% 80%, rgba(212, 160, 23, 0.12), transparent 45%),
+      #050a1a;
+    overflow: hidden;
+  }
+}
+
+@layer components {
+  .gold-text {
+    background: linear-gradient(180deg, #fff6cf 0%, #ffe27a 35%, #d4a017 70%, #fff1b8 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0.15rem 0.35rem rgba(0, 0, 0, 0.6));
+  }
+
+  /* Candy-cane striped frame around each panel. */
+  .candy-frame {
+    position: relative;
+    border-radius: 1.1rem;
+    padding: 0.32rem;
+    background: repeating-linear-gradient(
+      -45deg,
+      #e11d2e 0 0.7rem,
+      #fff 0.7rem 1.4rem
+    );
+    box-shadow: 0 0 1.6rem rgba(225, 29, 46, 0.35), 0 0.6rem 1.5rem rgba(0, 0, 0, 0.5);
+  }
+  .candy-frame.green {
+    background: repeating-linear-gradient(-45deg, #0f7a3d 0 0.7rem, #fff 0.7rem 1.4rem);
+    box-shadow: 0 0 1.6rem rgba(61, 220, 132, 0.3), 0 0.6rem 1.5rem rgba(0, 0, 0, 0.5);
+  }
+  .candy-frame.gold {
+    background: repeating-linear-gradient(-45deg, #d4a017 0 0.7rem, #fff8dc 0.7rem 1.4rem);
+    box-shadow: 0 0 1.6rem rgba(245, 197, 66, 0.35), 0 0.6rem 1.5rem rgba(0, 0, 0, 0.5);
+  }
+  .candy-inner {
+    border-radius: 0.85rem;
+    height: 100%;
+    background:
+      linear-gradient(180deg, rgba(16, 26, 58, 0.96), rgba(5, 10, 26, 0.97));
+    overflow: hidden;
+  }
+
+  .panel-title {
+    @apply font-festive font-bold gold-text leading-none;
+    font-size: 2.2rem;
+  }
+
+  .tile {
+    background: linear-gradient(180deg, #b3121f 0%, #6e0a12 100%);
+    border: 0.18rem solid #f5c542;
+    border-radius: 0.9rem;
+    box-shadow:
+      inset 0 0.25rem 0 rgba(255, 255, 255, 0.18),
+      inset 0 -0.4rem 0 rgba(0, 0, 0, 0.25),
+      0 0 1.4rem rgba(245, 197, 66, 0.45);
+    position: relative;
+  }
+  .tile::after {
+    /* The "flip clock" seam. */
+    content: '';
+    position: absolute;
+    left: 0.4rem;
+    right: 0.4rem;
+    top: 50%;
+    height: 0.1rem;
+    background: rgba(0, 0, 0, 0.35);
+  }
+  /* Snow piled on top of a tile. */
+  .tile::before {
+    content: '';
+    position: absolute;
+    left: -0.2rem;
+    right: -0.2rem;
+    top: -0.55rem;
+    height: 0.9rem;
+    border-radius: 1rem 1rem 0.5rem 0.5rem;
+    background: radial-gradient(circle at 20% 60%, #fff 0.5rem, transparent 0.55rem),
+      radial-gradient(circle at 50% 40%, #fff 0.6rem, transparent 0.65rem),
+      radial-gradient(circle at 80% 60%, #fff 0.5rem, transparent 0.55rem),
+      linear-gradient(#fff, #e6f1ff);
+    background-size: 100% 100%;
+    filter: drop-shadow(0 0.1rem 0.15rem rgba(0, 0, 0, 0.35));
+    z-index: 2;
+  }
+}
+
+/* ---------- Animations ---------- */
+
+@keyframes snowfall {
+  0% { transform: translate3d(0, -5vh, 0); }
+  100% { transform: translate3d(var(--drift, 2vw), 105vh, 0); }
+}
+.flake {
+  position: fixed;
+  top: 0;
+  color: white;
+  pointer-events: none;
+  z-index: 50;
+  animation: snowfall linear infinite;
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+  will-change: transform;
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 1; filter: brightness(1.25) drop-shadow(0 0 0.5rem currentColor); }
+  50% { opacity: 0.35; filter: brightness(0.7); }
+}
+.bulb {
+  width: 0.9rem;
+  height: 1.3rem;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: currentColor;
+  animation: twinkle 1.6s ease-in-out infinite;
+  position: relative;
+}
+.bulb::before {
+  content: '';
+  position: absolute;
+  top: -0.35rem;
+  left: 0.22rem;
+  width: 0.46rem;
+  height: 0.4rem;
+  background: #3a3a3a;
+  border-radius: 0.1rem;
+}
+
+@keyframes feedIn {
+  0% { transform: translateX(-4%); opacity: 0; background-color: rgba(245, 197, 66, 0.4); }
+  35% { transform: translateX(0); opacity: 1; background-color: rgba(245, 197, 66, 0.3); }
+  100% { background-color: rgba(245, 197, 66, 0.07); }
+}
+.feed-new { animation: feedIn 1.4s ease-out both; }
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(61, 220, 132, 0.6); }
+  50% { box-shadow: 0 0 0 0.45rem rgba(61, 220, 132, 0); }
+}
+.live-dot { animation: pulseGlow 1.6s ease-in-out infinite; }
+
+@keyframes sway {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(6deg); }
+}
+.sway { animation: sway 3s ease-in-out infinite; transform-origin: top center; }
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.shimmer {
+  background-image: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%);
+  background-size: 200% 100%;
+  animation: shimmer 4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flake, .bulb, .feed-new, .live-dot, .sway, .shimmer { animation: none !important; }
+}
+
+/* Lists that show only the items that fully fit: overflow items wrap into a
+   second column that sits outside the clipped box. */
+.fit-list {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  overflow: hidden;
+}
+.fit-list > * {
+  width: 100%;
+  flex-shrink: 0;
+}
