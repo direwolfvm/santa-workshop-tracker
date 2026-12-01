@@ -10,7 +10,7 @@ function Tile({ value, label }: { value: number; label: string }) {
           {value.toString().padStart(2, '0')}
         </span>
       </div>
-      <span className="mt-[0.3rem] hero-shadow font-festive text-[1.3rem] font-bold uppercase tracking-wider text-gold-300">
+      <span className="mt-[0.3rem] hero-shadow hero-label font-festive text-[1.4rem] font-bold uppercase tracking-wider">
         {label}
       </span>
     </div>
@@ -33,27 +33,27 @@ export default function Countdown({ now }: { now: Date }) {
         style={{ backgroundImage: 'url(/workshop.jpg)' }}
         aria-hidden
       />
-      <div className="absolute inset-0 bg-gradient-to-b from-night-950/70 via-night-950/25 to-night-950/85" aria-hidden />
+      <div className="hero-wash absolute inset-0" aria-hidden />
 
       <div className="relative flex flex-col items-center px-[1.5rem] pb-[0.9rem] pt-[2.2rem]">
         <div className="flex w-full items-start justify-between text-frost-100">
           <div className="text-left">
-            <div className="flex items-center gap-[0.5rem] text-[1.05rem] font-bold uppercase tracking-[0.2em] text-holly-400">
+            <div className="flex items-center gap-[0.5rem] hero-shadow text-[1.1rem] font-black uppercase tracking-[0.2em] text-holly-400">
               <span className="live-dot inline-block h-[0.75rem] w-[0.75rem] rounded-full bg-holly-400" />
               Live from 90&deg;N
             </div>
-            <div className="hero-shadow text-[1.15rem] text-frost-200/90">{dateLabel}</div>
+            <div className="hero-shadow text-[1.2rem] font-semibold text-frost-100">{dateLabel}</div>
           </div>
           <div className="text-right">
-            <div className="text-[1.05rem] font-bold uppercase tracking-[0.2em] text-berry-300">Workshop time</div>
-            <div className="text-[1.6rem] font-bold tabular-nums">{formatTime(now, true)}</div>
+            <div className="hero-shadow text-[1.1rem] font-black uppercase tracking-[0.2em] text-berry-300">Workshop time</div>
+            <div className="hero-shadow text-[1.6rem] font-bold tabular-nums">{formatTime(now, true)}</div>
           </div>
         </div>
 
-        <h1 className="mt-[-0.4rem] text-center font-display text-[3.9rem] leading-[1.05] gold-text">
+        <h1 className="mt-[-0.4rem] hero-title text-center font-display text-[3.9rem] leading-[1.05]">
           North Pole Live
         </h1>
-        <p className="font-festive text-[1.6rem] font-bold text-frost-100 hero-shadow">
+        <p className="hero-shadow font-festive text-[1.7rem] font-bold text-frost-100">
           {c.isChristmas ? '✨ Santa has made his rounds! ✨' : 'Countdown to Christmas morning'}
         </p>
 

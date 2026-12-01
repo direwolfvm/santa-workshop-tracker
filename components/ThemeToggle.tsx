@@ -5,14 +5,15 @@ import { useEffect, useState } from 'react'
 export type Theme = 'dark' | 'light'
 
 export const THEME_KEY = 'npl:theme'
+const DEFAULT_THEME: Theme = 'light'
 const THEME_COLORS: Record<Theme, string> = { dark: '#0a1128', light: '#eaf2fb' }
 
 /**
- * Runs before first paint (inlined in <head>) so a saved light theme never
- * flashes dark. Dark is the default; the browser's color-scheme preference
- * is deliberately not consulted.
+ * Runs before first paint (inlined in <head>) so a saved dark theme never
+ * flashes the default. Light is the default; the browser's color-scheme
+ * preference is deliberately not consulted.
  */
-export const themeBootScript = `(function(){try{var t=localStorage.getItem('${THEME_KEY}');document.documentElement.dataset.theme=t==='light'?'light':'dark'}catch(e){document.documentElement.dataset.theme='dark'}})()`
+export const themeBootScript = `(function(){try{var t=localStorage.getItem('${THEME_KEY}');document.documentElement.dataset.theme=t==='dark'?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}})()`
 
 function applyTheme(theme: Theme) {
   document.documentElement.dataset.theme = theme
@@ -24,7 +25,7 @@ export default function ThemeToggle() {
   const [theme, setTheme] = useState<Theme | null>(null)
 
   useEffect(() => {
-    const current: Theme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'
+    const current: Theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : DEFAULT_THEME
     applyTheme(current)
     setTheme(current)
   }, [])

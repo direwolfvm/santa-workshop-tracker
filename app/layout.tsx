@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#0a1128',
+  themeColor: '#eaf2fb',
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
@@ -27,7 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      data-theme="dark"
+      data-theme="light"
       className={`${festive.variable} ${display.variable} ${sans.variable}`}
       suppressHydrationWarning
     >

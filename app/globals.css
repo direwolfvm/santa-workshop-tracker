@@ -3,11 +3,11 @@
 @tailwind utilities;
 
 @layer base {
-  /* Theme palette as RGB triplets (see tailwind.config.ts). Dark is the
+  /* Theme palette as RGB triplets (see tailwind.config.ts). Light is the
      default; the toggle sets data-theme on <html> and the browser's own
-     color-scheme preference is deliberately ignored. */
-  :root,
-  [data-theme='dark'] {
+     color-scheme preference is deliberately ignored. The dark selector is
+     html[...] so it outranks :root in the light block below. */
+  html[data-theme='dark'] {
     color-scheme: dark;
     --ink: 255 255 255;
     --line: 255 255 255;
@@ -37,11 +37,16 @@
     --gold-text: linear-gradient(180deg, #fff6cf 0%, #ffe27a 35%, #d4a017 70%, #fff1b8 100%);
     --gold-text-shadow: rgba(0, 0, 0, 0.6);
     --hero-shadow: 0 0.15rem 0.4rem #000;
+    --hero-wash: linear-gradient(180deg, rgba(5, 10, 26, 0.7) 0%, rgba(5, 10, 26, 0.25) 50%, rgba(5, 10, 26, 0.85) 100%);
+    --hero-title: var(--gold-text);
+    --hero-label: #ffe27a;
     --flake: #ffffff;
     --flake-glow: rgba(255, 255, 255, 0.8);
   }
 
   /* Snow day: white panels, navy ink, deeper reds/greens/golds for contrast. */
+  /* Light is the default (also the server-rendered attribute). */
+  :root,
   [data-theme='light'] {
     color-scheme: light;
     --ink: 19 32 63;
@@ -71,7 +76,11 @@
     --panel-drop: rgba(19, 32, 63, 0.18);
     --gold-text: linear-gradient(180deg, #c8900a 0%, #a8740a 40%, #7a5200 75%, #b07c0c 100%);
     --gold-text-shadow: rgba(255, 255, 255, 0.7);
-    --hero-shadow: 0 0.1rem 0.35rem rgba(255, 255, 255, 0.9);
+    --hero-shadow: 0 0 0.25rem #fff, 0 0 0.6rem rgba(255, 255, 255, 0.95);
+    /* A heavy snow wash keeps the photo as texture behind dark, readable text. */
+    --hero-wash: linear-gradient(180deg, rgba(246, 250, 255, 0.9) 0%, rgba(246, 250, 255, 0.78) 45%, rgba(238, 244, 251, 0.92) 100%);
+    --hero-title: linear-gradient(180deg, #e3263a 0%, #b3121f 55%, #7d0b15 100%);
+    --hero-label: #13203f;
     --flake: #b9d4f0;
     --flake-glow: rgba(90, 130, 180, 0.45);
   }
@@ -89,7 +98,7 @@
       radial-gradient(ellipse at 100% 100%, var(--page-glow-2), transparent 50%),
       radial-gradient(ellipse at 0% 80%, var(--page-glow-3), transparent 45%),
       var(--page-bg);
-    overflow: hidden;
+    overflow-x: hidden;
   }
 }
 
@@ -132,6 +141,19 @@
 
   .hero-shadow {
     text-shadow: var(--hero-shadow);
+  }
+  .hero-wash {
+    background: var(--hero-wash);
+  }
+  .hero-title {
+    background: var(--hero-title);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0.15rem 0.35rem var(--gold-text-shadow));
+  }
+  .hero-label {
+    color: var(--hero-label);
   }
 
   .panel-title {

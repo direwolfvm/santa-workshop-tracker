@@ -24,7 +24,7 @@ export default function Page() {
 
   return (
     <main
-      className="relative mx-auto flex h-[100dvh] max-w-[64rem] flex-col overflow-hidden"
+      className="relative mx-auto flex h-[100vh] max-w-[64rem] flex-col overflow-hidden"
       onDoubleClick={() => {
         if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {})
         else document.exitFullscreen?.()
