@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import { makeRng } from '@/lib/random'
 import { countdown, christmasTarget } from '@/lib/christmas'
-import { activityForSlot, recentActivities, FEED_INTERVAL_MS } from '@/lib/feed'
+import { activityForSlot, recentActivities, templateForSlot, deckFor, contextFor, currentSlot, CYCLE_SLOTS, DEPARTMENT_COLORS, FEED_INTERVAL_MS } from '@/lib/feed'
+import { TEMPLATES } from '@/lib/feed-templates'
 import { scheduleFor, todayView, upcomingSpecials } from '@/lib/schedule'
 import { flightStatus, weatherAlert, workshopAlerts } from '@/lib/alerts'
 
@@ -27,6 +29,32 @@ describe('activity feed', () => {
     expect(items).toHaveLength(5)
     expect(items[0].at.getTime() - items[1].at.getTime()).toBe(FEED_INTERVAL_MS)
     for (const a of items) expect(a.what.length).toBeGreaterThan(5)
+  })
+  it('never repeats a template within a cycle or across the seam between cycles', () => {
+    const start = currentSlot(new Date(2026, 11, 3, 10)) - 30
+    for (let s = start; s < start + CYCLE_SLOTS * 4; s++) {
+      const window = Array.from({ length: 12 }, (_, i) => templateForSlot(s + i))
+      expect(new Set(window).size).toBe(window.length)
+    }
+    const cycle = Math.floor(start / CYCLE_SLOTS) + 1
+    const deck = deckFor(cycle).slice(0, CYCLE_SLOTS)
+    expect(new Set(deck).size).toBe(deck.length)
+  })
+  it('has lots of variety across a day', () => {
+    const start = currentSlot(new Date(2026, 11, 3, 0))
+    const day = Array.from({ length: 4800 }, (_, i) => activityForSlot(start + i))
+    expect(new Set(day.map(a => a.what)).size).toBeGreaterThan(2500)
+    expect(new Set(day.map(a => a.role)).size).toBeGreaterThan(75)
+    for (const a of day) expect(DEPARTMENT_COLORS[a.department]).toBeTruthy()
+  })
+  it('offers seasonal entries only at the right time', () => {
+    const eve = contextFor(new Date(2026, 11, 24, 20))
+    const summer = contextFor(new Date(2026, 6, 4, 12))
+    const roles = (ctx: typeof eve) => TEMPLATES.filter(t => !t.when || t.when(ctx)).map(t => t.make(makeRng('x'), ctx).role)
+    expect(roles(eve)).toContain('Launch Controller')
+    expect(roles(summer)).not.toContain('Launch Controller')
+    expect(roles(summer)).not.toContain('Countdown Announcer')
+    expect(roles(summer)).toContain('Thank-You Note Sorter')
   })
 })
 

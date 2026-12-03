@@ -7,7 +7,7 @@ Built for a portrait tablet on a wall (tested at 600×880, 768×1024 and 800×12
 ## How it works
 
 - **Countdown** (`lib/christmas.ts`): counts to 00:00 on December 25 in the viewer's time zone; shows "Merry Christmas!" all day on the 25th, then rolls to next year.
-- **Activity feed** (`lib/feed.ts`): a new item every 18 seconds, generated from templates with a seeded PRNG keyed on the time slot. Every display shows the same feed with no server state.
+- **Activity feed** (`lib/feed.ts`, templates in `lib/feed-templates.ts`, word lists in `lib/feed-words.ts`): a new item every 18 seconds from about 90 templates across 13 departments, most with several wordings, for roughly 3,500 distinct lines a day. Templates are dealt from a shuffled deck every 18 minutes, so none repeats within a cycle or right across the seam; some only appear at certain times (breakfast in the morning, the night shift, Christmas Eve launch calls, thank-you notes after Christmas). Everything is seeded by the time slot, so every display shows the same feed with no server state.
 - **Schedule** (`lib/schedule.ts`): a daily workshop rhythm (varies by day), advent door openings, and dated events through Christmas Eve liftoff and beyond.
 - **Alerts** (`lib/alerts.ts`): rotating workshop disruptions every 45 minutes, plus real conditions at 90°N from [Open-Meteo](https://open-meteo.com) via `/api/weather` (no key needed).
 - The header illustration (`public/workshop.jpg`) was generated with OpenAI's image API.
