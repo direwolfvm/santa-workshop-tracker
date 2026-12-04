@@ -1,49 +1,65 @@
 import { makeRng } from './random'
+import { contextFor } from './feed'
+import { ALERT_TEMPLATES, type Alert, type AlertTemplate, type Severity } from './alert-templates'
 
-export type Severity = 'info' | 'advisory' | 'warning'
+export type { Alert, AlertCategory, Severity } from './alert-templates'
 
-export interface Alert {
-  id: string
-  severity: Severity
-  category: 'Weather' | 'Disruption' | 'Supply' | 'Reindeer' | 'Facilities' | 'Notice'
-  title: string
-  detail: string
+// Workshop alerts change every ALERT_WINDOW_MS. They are dealt from a deck
+// shuffled once per cycle, PER_WINDOW cards per window, so nothing repeats
+// within a cycle; each deck's opening cards also avoid the previous cycle's
+// last few windows, so nothing repeats across the seam either.
+export const ALERT_WINDOW_MS = 30 * 60_000
+const WINDOWS_PER_CYCLE = 10 // 5 hours
+const PER_WINDOW = 3
+// Half the dealt cards, so a deck's opening and its dealt tail never overlap.
+const SEAM = 5 * PER_WINDOW // 2.5 hours
+
+function shuffledDeck(cycle: number): AlertTemplate[] {
+  const ctx = contextFor(new Date(cycle * WINDOWS_PER_CYCLE * ALERT_WINDOW_MS))
+  const deck = ALERT_TEMPLATES.filter(t => !t.when || t.when(ctx))
+  const r = makeRng(`alert-deck:${cycle}`)
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = r.int(0, i)
+    ;[deck[i], deck[j]] = [deck[j], deck[i]]
+  }
+  return deck
 }
 
-const ALERT_WINDOW_MS = 45 * 60_000
+function deckFor(cycle: number): AlertTemplate[] {
+  const deck = shuffledDeck(cycle)
+  const prev = shuffledDeck(cycle - 1)
+  const dealt = WINDOWS_PER_CYCLE * PER_WINDOW
+  const used = Math.min(dealt, prev.length)
+  const recent = new Set(prev.slice(Math.max(0, used - SEAM), used))
+  // Replacements come from past the dealt range, which leaves every deck's
+  // dealt tail exactly as shuffled (so the check above sees the real tail).
+  let spare = deck.length - 1
+  for (let i = 0; i < Math.min(SEAM, deck.length); i++) {
+    if (!recent.has(deck[i])) continue
+    while (spare >= dealt && recent.has(deck[spare])) spare--
+    if (spare < dealt) break
+    ;[deck[i], deck[spare]] = [deck[spare], deck[i]]
+    spare--
+  }
+  return deck
+}
 
-const POOL: Omit<Alert, 'id'>[] = [
-  { severity: 'warning', category: 'Disruption', title: 'Conveyor 3 jammed by a runaway slinky', detail: 'Toys rerouted through Conveyor 5. Expect 10-minute delays in Assembly Hall C.' },
-  { severity: 'advisory', category: 'Supply', title: 'Glitter reserves at 18%', detail: 'Wrapping Wing asked to use glitter "tastefully" until the next shipment from the Glitter Mine.' },
-  { severity: 'advisory', category: 'Reindeer', title: 'Comet has the hiccups', detail: 'Cleared for ground duty only. Vet elf prescribes peppermint tea and a nap.' },
-  { severity: 'info', category: 'Facilities', title: 'Cocoa machine #2 back in service', detail: 'Marshmallow dispenser repaired. Whipped cream remains self-serve.' },
-  { severity: 'warning', category: 'Supply', title: 'Scotch tape shortage on Mezzanine', detail: 'Bow-Tying team switching to ribbon-only wraps. Tape delivery ETA 40 minutes.' },
-  { severity: 'advisory', category: 'Disruption', title: 'Elevator to the Toy Vault on a coffee break', detail: 'Use the candy-cane spiral stairs. Hold the railing; it is sticky.' },
-  { severity: 'info', category: 'Notice', title: 'Ugly sweater day is Friday', detail: 'Bonus points for working lights. No live animals on sweaters, Pip.' },
-  { severity: 'warning', category: 'Disruption', title: 'Mailroom flooded with letters', detail: 'Inbound volume 340% of normal. Volunteers needed in Mailroom 3 after lunch.' },
-  { severity: 'advisory', category: 'Facilities', title: 'Gingerbread Yard: icing spill', detail: 'Royal icing on Walkway 2. Do not lick the walkway.' },
-  { severity: 'info', category: 'Reindeer', title: 'Rudolph nose check: all green (well, red)', detail: 'Nose output nominal. Backup headlight on standby.' },
-  { severity: 'advisory', category: 'Supply', title: 'Wrapping paper: snowman pattern sold out', detail: 'Substitute penguin pattern approved by Mrs. Claus.' },
-  { severity: 'warning', category: 'Facilities', title: 'Power flicker in Robotics Bay 4', detail: 'Elf electricians on site. Robot dinosaurs temporarily in nap mode.' },
-  { severity: 'info', category: 'Notice', title: 'Lost & found: one jingle bell', detail: 'Found near the Hoof Spa. Claim at the Main Gate desk.' },
-  { severity: 'advisory', category: 'Reindeer', title: 'Blitzen and Donner arguing again', detail: 'Re-seated on opposite sides of the harness line. Mediation scheduled after dinner.' },
-  { severity: 'info', category: 'Notice', title: 'Penguin delegation visiting', detail: 'Guests from the South Pole touring the Workshop. Please do not ask about the long commute.' },
-  { severity: 'warning', category: 'Disruption', title: 'Sleigh Hangar door frozen shut', detail: 'Hair-dryer brigade deployed. Sleigh systems check may run 15 minutes late.' },
-  { severity: 'advisory', category: 'Supply', title: 'Candy cane inventory running low', detail: 'Peppermint Forge moving to double shifts. Stripe quality may vary.' },
-  { severity: 'info', category: 'Facilities', title: 'Fireplace in Great Hall restocked', detail: 'Toasty. Stocking-drying racks available on the left.' },
-]
-
-/** A rotating set of non-weather alerts; changes every 45 minutes. */
+/** A rotating set of non-weather alerts, most serious first. */
 export function workshopAlerts(now: Date, count: number): Alert[] {
   const windowIdx = Math.floor(now.getTime() / ALERT_WINDOW_MS)
-  const r = makeRng(`alerts:${windowIdx}`)
-  const pool = POOL.map((a, i) => ({ a, i }))
-  const out: Alert[] = []
-  while (out.length < count && pool.length) {
-    const k = r.int(0, pool.length - 1)
-    const [{ a, i }] = pool.splice(k, 1)
-    out.push({ ...a, id: `pool-${i}` })
+  const cycle = Math.floor(windowIdx / WINDOWS_PER_CYCLE)
+  const deck = deckFor(cycle)
+  const start = (windowIdx - cycle * WINDOWS_PER_CYCLE) * PER_WINDOW
+  const picks: AlertTemplate[] = []
+  for (let i = 0; picks.length < count && i < deck.length; i++) {
+    const t = deck[(start + i) % deck.length]
+    if (!picks.includes(t)) picks.push(t)
   }
+  const ctx = contextFor(now)
+  const out = picks.map(t => {
+    const idx = ALERT_TEMPLATES.indexOf(t)
+    return { ...t.make(makeRng(`alert:${windowIdx}:${idx}`), ctx), id: `alert-${idx}` }
+  })
   const rank: Record<Severity, number> = { warning: 0, advisory: 1, info: 2 }
   return out.sort((x, y) => rank[x.severity] - rank[y.severity])
 }

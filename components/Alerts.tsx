@@ -17,6 +17,10 @@ const CATEGORY_ICON: Record<Alert['category'], string> = {
   Reindeer: '\u{1F98C}',
   Facilities: '\u{1F3DA}️',
   Notice: '\u{1F4E3}',
+  Sleigh: '\u{1F6F7}',
+  Mail: '✉️',
+  Kitchen: '\u{1F36A}',
+  Security: '\u{1F6E1}️',
 }
 
 function usePoleWeather(): PoleWeather | null {

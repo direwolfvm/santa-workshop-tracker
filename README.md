@@ -8,8 +8,8 @@ Built for a portrait tablet on a wall (tested at 600×880, 768×1024 and 800×12
 
 - **Countdown** (`lib/christmas.ts`): counts to 00:00 on December 25 in the viewer's time zone; shows "Merry Christmas!" all day on the 25th, then rolls to next year.
 - **Activity feed** (`lib/feed.ts`, templates in `lib/feed-templates.ts`, word lists in `lib/feed-words.ts`): a new item every 18 seconds from about 90 templates across 13 departments, most with several wordings, for roughly 3,500 distinct lines a day. Templates are dealt from a shuffled deck every 18 minutes, so none repeats within a cycle or right across the seam; some only appear at certain times (breakfast in the morning, the night shift, Christmas Eve launch calls, thank-you notes after Christmas). Everything is seeded by the time slot, so every display shows the same feed with no server state.
-- **Schedule** (`lib/schedule.ts`): a daily workshop rhythm (varies by day), advent door openings, and dated events through Christmas Eve liftoff and beyond.
-- **Alerts** (`lib/alerts.ts`): rotating workshop disruptions every 45 minutes, plus real conditions at 90°N from [Open-Meteo](https://open-meteo.com) via `/api/weather` (no key needed).
+- **Schedule** (`lib/schedule.ts`): a daily rhythm of about 22 time slots, each with several options picked per day (some only on certain weekdays, in peak season or off-season), advent door openings, and dated events for nearly every day of December plus a handful through the year.
+- **Alerts** (`lib/alerts.ts`, templates in `lib/alert-templates.ts`): about 65 alert templates across 10 categories, with varying details and some tied to the time of day or season. Three are dealt every 30 minutes from a shuffled deck, so none repeats within 2.5 hours. Plus real conditions at 90°N from [Open-Meteo](https://open-meteo.com) via `/api/weather` (no key needed).
 - The header illustration (`public/workshop.jpg`) was generated with OpenAI's image API.
 
 ## Develop

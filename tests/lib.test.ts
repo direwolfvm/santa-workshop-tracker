@@ -4,7 +4,7 @@ import { countdown, christmasTarget } from '@/lib/christmas'
 import { activityForSlot, recentActivities, templateForSlot, deckFor, contextFor, currentSlot, CYCLE_SLOTS, DEPARTMENT_COLORS, FEED_INTERVAL_MS } from '@/lib/feed'
 import { TEMPLATES } from '@/lib/feed-templates'
 import { scheduleFor, todayView, upcomingSpecials } from '@/lib/schedule'
-import { flightStatus, weatherAlert, workshopAlerts } from '@/lib/alerts'
+import { ALERT_WINDOW_MS, flightStatus, weatherAlert, workshopAlerts } from '@/lib/alerts'
 
 describe('countdown', () => {
   it('counts to midnight on Christmas morning', () => {
@@ -70,7 +70,21 @@ describe('schedule', () => {
   })
   it('lists upcoming specials in order', () => {
     const up = upcomingSpecials(new Date(2026, 11, 1, 9), 3)
-    expect(up.map(u => u.start.getDate())).toEqual([6, 10, 13])
+    expect(up.map(u => u.start.getDate())).toEqual([2, 3, 4])
+  })
+  it('varies the daily rhythm from day to day', () => {
+    const days = Array.from({ length: 14 }, (_, i) => scheduleFor(new Date(2026, 0, 5 + i)).map(x => x.title).join('|'))
+    expect(new Set(days).size).toBe(14)
+    const titles = new Set(days.flatMap(d => d.split('|')))
+    expect(titles.size).toBeGreaterThan(50)
+  })
+  it('keeps weekday-only items on their day', () => {
+    for (let i = 0; i < 60; i++) {
+      const day = new Date(2026, 0, 1 + i)
+      const titles = scheduleFor(day).map(x => x.title)
+      if (titles.includes('Taco Tuesday')) expect(day.getDay()).toBe(2)
+      if (titles.includes('Ugly sweater parade')) expect(day.getDay()).toBe(5)
+    }
   })
 })
 
@@ -83,5 +97,23 @@ describe('alerts', () => {
   it('returns distinct rotating alerts', () => {
     const alerts = workshopAlerts(new Date(2026, 11, 5, 14), 4)
     expect(new Set(alerts.map(a => a.id)).size).toBe(4)
+  })
+  it('does not repeat an alert within two and a half hours and varies over a day', () => {
+    const start = new Date(2026, 11, 5, 0).getTime()
+    const seen = new Set<string>()
+    const shown: string[][] = []
+    for (let w = 0; w < 48 * 7; w++) {
+      const ids = workshopAlerts(new Date(start + w * ALERT_WINDOW_MS), 3).map(a => a.id)
+      expect(ids).toHaveLength(3)
+      for (const id of ids) expect(shown.slice(-5).flat()).not.toContain(id)
+      ids.forEach(id => seen.add(id))
+      shown.push(ids)
+    }
+    expect(seen.size).toBeGreaterThan(55)
+  })
+  it('only raises seasonal alerts at the right time', () => {
+    const titles = (d: Date) => Array.from({ length: 48 }, (_, w) =>
+      workshopAlerts(new Date(d.getTime() + w * ALERT_WINDOW_MS), 3).map(a => a.title)).flat()
+    expect(titles(new Date(2026, 6, 4)).some(t => t.includes('sleeps to go'))).toBe(false)
   })
 })
