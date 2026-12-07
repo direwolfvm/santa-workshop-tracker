@@ -1,10 +1,13 @@
+import { HOLIDAY_TEMPLATES } from './feed-holiday'
 import {
   type Ctx,
   type Template,
   ANIMALS, CAROLS, COLORS, COOKIES, COUNTRIES, PLACES, REGIONS, REINDEER, ROUTE_LEGS, TOYS, TRAINEE_REINDEER,
   daysPhrase, earlySeason, elf, evening, finalWeek, inSeason, isChristmasDay, isEve, midday, morning, n, night,
-  offSeason, pct, seasonProgress, weekend,
+  offSeason, ordinal, pct, seasonProgress, weekend, ALL_PHASES, flightProgress,
 } from './feed-words'
+
+const ANYTIME = ALL_PHASES
 
 /** "a" or "an" plus the word: "an emerald", "an 8-minute", "a 12-elf". */
 function an(word: string | number): string {
@@ -129,6 +132,7 @@ const toys: Template[] = [
     }),
   },
   {
+    phases: ['build', 'afterglow'],
     when: offSeason,
     make: r => ({
       who: elf(r), role: 'Toy Designer', icon: '✏️', department: 'Toys',
@@ -402,6 +406,7 @@ const mail: Template[] = [
     }),
   },
   {
+    phases: ANYTIME,
     make: r => ({
       who: elf(r), role: 'Heartwarming Letters Desk', icon: '💌', department: 'Mail',
       what: r.pick([
@@ -443,6 +448,7 @@ const mail: Template[] = [
     }),
   },
   {
+    phases: ['build', 'afterglow'],
     when: offSeason,
     make: r => ({
       who: elf(r), role: 'Thank-You Note Sorter', icon: '🙏', department: 'Mail',
@@ -567,6 +573,7 @@ const kitchen: Template[] = [
     }),
   },
   {
+    phases: ANYTIME,
     when: morning,
     make: r => ({
       who: elf(r), role: 'Breakfast Cook', icon: '🥞', department: 'Kitchen',
@@ -577,6 +584,7 @@ const kitchen: Template[] = [
     }),
   },
   {
+    phases: ANYTIME,
     when: midday,
     make: r => ({
       who: elf(r), role: 'Lunch Lady Elf', icon: '🥣', department: 'Kitchen',
@@ -587,6 +595,7 @@ const kitchen: Template[] = [
     }),
   },
   {
+    phases: ANYTIME,
     when: evening,
     make: r => ({
       who: 'Mrs. Claus', role: 'Chief Operating Officer', icon: '🍲', department: 'Kitchen',
@@ -671,24 +680,11 @@ const logistics: Template[] = [
       status: r.pick(['On track', 'In progress'] as const),
     }),
   },
-  {
-    when: isEve,
-    make: r => ({
-      who: elf(r), role: 'Santa Tracker', icon: '📡', department: 'Logistics',
-      what: r.pick([
-        `Sleigh is over the ${r.pick(ROUTE_LEGS)}; ${n(r, 50, 900)} million presents delivered so far`,
-        `Santa just left ${r.pick(COUNTRIES)} with a cookie in each hand`,
-        `Speed check: ${n(r, 1000, 6000)} miles per hour, steady`,
-      ]),
-      where: 'Dispatch Control',
-      why: 'Kids, it is time to go to sleep!',
-      status: 'On track',
-    }),
-  },
 ]
 
 const morale: Template[] = [
   {
+    phases: ANYTIME,
     make: r => ({
       who: elf(r), role: 'Choir Director', icon: '🎶', department: 'Morale',
       what: `Led ${an(r.int(12, 140))}-elf rendition of "${r.pick(CAROLS)}"`,
@@ -698,6 +694,7 @@ const morale: Template[] = [
     }),
   },
   {
+    phases: ANYTIME,
     make: r => ({
       who: elf(r), role: 'Snowball Referee', icon: '❄️', department: 'Morale',
       what: `Officiated a snowball fight: ${r.pick(['Wrapping', 'Kitchen', 'Mailroom'])} ${r.int(3, 21)}, ${r.pick(['Toymakers', 'Reindeer Crew', 'Logistics'])} ${r.int(3, 21)}`,
@@ -729,6 +726,7 @@ const morale: Template[] = [
     }),
   },
   {
+    phases: ANYTIME,
     make: r => ({
       who: elf(r), role: 'Ice Rink Attendant', icon: '⛸️', department: 'Morale',
       what: `Zamboni’d the rink for ${r.int(30, 200)} skating elves (${r.int(0, 12)} graceful falls)`,
@@ -747,6 +745,7 @@ const morale: Template[] = [
     }),
   },
   {
+    phases: ANYTIME,
     make: r => ({
       who: elf(r), role: 'Ugly Sweater Judge', icon: '🧶', department: 'Morale',
       what: `Judged ${r.int(20, 200)} sweaters; winner featured ${r.pick(['working lights', 'a 3D reindeer', 'real jingle bells', 'a tiny built-in speaker playing carols'])}`,
@@ -756,6 +755,7 @@ const morale: Template[] = [
     }),
   },
   {
+    phases: ANYTIME,
     make: r => ({
       who: elf(r), role: 'Storyteller', icon: '📖', department: 'Morale',
       what: `Read "${r.pick(['The Night Before Christmas', 'The Elf Who Lost Their Hat', 'Rudolph’s First Flight', 'How the Workshop Got Its Name'])}" to ${r.int(20, 160)} elves`,
@@ -765,6 +765,7 @@ const morale: Template[] = [
     }),
   },
   {
+    phases: ANYTIME,
     when: weekend,
     make: r => ({
       who: elf(r), role: 'Weekend Fun Coordinator', icon: '🛝', department: 'Morale',
@@ -790,6 +791,7 @@ const morale: Template[] = [
     }),
   },
   {
+    phases: ['christmas'],
     when: isChristmasDay,
     make: r => ({
       who: elf(r), role: 'Party Planner', icon: '🥳', department: 'Morale',
@@ -803,6 +805,7 @@ const morale: Template[] = [
 
 const security: Template[] = [
   {
+    phases: ANYTIME,
     make: r => ({
       who: elf(r), role: 'Toy Vault Guard', icon: '🛡️', department: 'Security',
       what: `Caught ${an(r.pick(ANIMALS))} near ${r.pick(PLACES.security)}`,
@@ -825,6 +828,7 @@ const security: Template[] = [
     }),
   },
   {
+    phases: ANYTIME,
     make: r => ({
       who: elf(r), role: 'Gate Greeter', icon: '🚪', department: 'Security',
       what: `Checked in ${r.pick(['a delegation of South Pole penguins', 'the Tooth Fairy (just visiting)', 'a reporter from the Arctic Times', 'the Easter Bunny’s cousin', `${r.int(4, 30)} visiting snow-plow drivers`])}`,
@@ -834,6 +838,7 @@ const security: Template[] = [
     }),
   },
   {
+    phases: ANYTIME,
     make: r => ({
       who: elf(r), role: 'Watchtower Lookout', icon: '🔭', department: 'Security',
       what: r.pick([
@@ -873,6 +878,7 @@ const rnd: Template[] = [
     }),
   },
   {
+    phases: ANYTIME,
     make: r => ({
       who: elf(r), role: 'Prototype Tinkerer', icon: '🔧', department: 'R&D',
       what: `Built a prototype ${r.pick(['self-wrapping present', 'cookie-sensing radar', 'shrink-ray for tight chimneys', 'reindeer GPS collar', 'snow-melting boot heater', 'pair of quiet-step slippers for Santa'])}`,
@@ -894,6 +900,7 @@ const rnd: Template[] = [
 
 const facilities: Template[] = [
   {
+    phases: ANYTIME,
     make: r => ({
       who: elf(r), role: 'Snow Removal Crew', icon: '🚜', department: 'Facilities',
       what: `Plowed ${r.int(2, 30)} miles of walkways after ${r.int(2, 40)} inches of fresh snow`,
@@ -903,6 +910,7 @@ const facilities: Template[] = [
     }),
   },
   {
+    phases: ANYTIME,
     make: r => ({
       who: elf(r), role: 'Boiler Room Engineer', icon: '🔥', department: 'Facilities',
       what: `Stoked the Workshop furnace to a toasty ${r.int(68, 74)}°F`,
@@ -912,6 +920,7 @@ const facilities: Template[] = [
     }),
   },
   {
+    phases: ANYTIME,
     make: r => ({
       who: elf(r), role: 'Lantern Keeper', icon: '🏮', department: 'Facilities',
       what: `Replaced ${r.int(20, 400)} twinkle bulbs on the ${r.pick(['Workshop roof', 'Great Hall tree', 'candy-cane fence', 'stable doors'])}`,
@@ -921,6 +930,7 @@ const facilities: Template[] = [
     }),
   },
   {
+    phases: ANYTIME,
     make: r => ({
       who: elf(r), role: 'Icicle Inspector', icon: '🧊', department: 'Facilities',
       what: `Trimmed ${r.int(20, 300)} icicles over doorways; the longest was ${r.int(3, 14)} feet`,
@@ -930,6 +940,7 @@ const facilities: Template[] = [
     }),
   },
   {
+    phases: ANYTIME,
     make: r => ({
       who: elf(r), role: 'Dormitory Manager', icon: '🛏️', department: 'Facilities',
       what: `Fluffed ${n(r, 200, 2000)} pillows and restocked ${n(r, 100, 900)} pairs of fuzzy socks`,
@@ -951,6 +962,7 @@ const facilities: Template[] = [
 
 const comms: Template[] = [
   {
+    phases: ANYTIME,
     make: r => ({
       who: elf(r), role: 'North Pole Gazette Reporter', icon: '📰', department: 'Comms',
       what: `Filed a story: "${r.pick([
@@ -967,9 +979,10 @@ const comms: Template[] = [
     }),
   },
   {
+    phases: ANYTIME,
     make: r => ({
       who: elf(r), role: 'Radio DJ, WPOLE 90.0', icon: '📻', department: 'Comms',
-      what: `Played "${r.pick(CAROLS)}" for the ${r.int(2, 40)}th time today by request`,
+      what: `Played "${r.pick(CAROLS)}" for the ${ordinal(r.int(2, 40))} time today by request`,
       where: 'the Broadcast Booth',
       why: 'Workshop radio keeps every hall in the holiday spirit',
       status: 'Complete',
@@ -1029,5 +1042,6 @@ export const TEMPLATES: Template[] = [
   ...rnd,
   ...facilities,
   ...comms,
+  ...HOLIDAY_TEMPLATES,
 ]
 

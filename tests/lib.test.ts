@@ -3,6 +3,7 @@ import { makeRng } from '@/lib/random'
 import { countdown, christmasTarget } from '@/lib/christmas'
 import { activityForSlot, recentActivities, templateForSlot, deckFor, contextFor, currentSlot, CYCLE_SLOTS, DEPARTMENT_COLORS, FEED_INTERVAL_MS } from '@/lib/feed'
 import { TEMPLATES } from '@/lib/feed-templates'
+import { phaseOf } from '@/lib/feed-words'
 import { scheduleFor, todayView, upcomingSpecials } from '@/lib/schedule'
 import { ALERT_WINDOW_MS, flightStatus, weatherAlert, workshopAlerts } from '@/lib/alerts'
 
@@ -48,13 +49,57 @@ describe('activity feed', () => {
     for (const a of day) expect(DEPARTMENT_COLORS[a.department]).toBeTruthy()
   })
   it('offers seasonal entries only at the right time', () => {
-    const eve = contextFor(new Date(2026, 11, 24, 20))
+    const eve = contextFor(new Date(2026, 11, 24, 12))
     const summer = contextFor(new Date(2026, 6, 4, 12))
     const roles = (ctx: typeof eve) => TEMPLATES.filter(t => !t.when || t.when(ctx)).map(t => t.make(makeRng('x'), ctx).role)
     expect(roles(eve)).toContain('Launch Controller')
     expect(roles(summer)).not.toContain('Launch Controller')
     expect(roles(summer)).not.toContain('Countdown Announcer')
     expect(roles(summer)).toContain('Thank-You Note Sorter')
+  })
+})
+
+describe('after the countdown hits zero', () => {
+  const BUILD_UP = /ahead of the big night|before the dress rehearsal|before liftoff|Liftoff is tonight|sleeps to go|before wrapping|before it ships/
+  const sample = (from: Date, hours: number) => {
+    const start = currentSlot(from)
+    return Array.from({ length: (hours * 3600_000) / FEED_INTERVAL_MS }, (_, i) => activityForSlot(start + i))
+  }
+  it('puts each moment in the right phase', () => {
+    expect(phaseOf(contextFor(new Date(2026, 11, 24, 17, 59)))).toBe('build')
+    expect(phaseOf(contextFor(new Date(2026, 11, 24, 18, 0)))).toBe('flight')
+    expect(phaseOf(contextFor(new Date(2026, 11, 25, 8, 59)))).toBe('flight')
+    expect(phaseOf(contextFor(new Date(2026, 11, 25, 9, 0)))).toBe('christmas')
+    expect(phaseOf(contextFor(new Date(2026, 11, 26, 0, 1)))).toBe('afterglow')
+    expect(phaseOf(contextFor(new Date(2027, 0, 6, 12)))).toBe('afterglow')
+    expect(phaseOf(contextFor(new Date(2027, 0, 8, 12)))).toBe('build')
+  })
+  it('tracks Santa during the flight and drops build-up chatter', () => {
+    const night = sample(new Date(2026, 11, 24, 18, 0), 15)
+    expect(night.some(a => a.role === 'Santa Tracker')).toBe(true)
+    expect(night.filter(a => BUILD_UP.test(a.what + a.why))).toEqual([])
+  })
+  it('celebrates on Christmas Day and winds down afterward', () => {
+    const day = sample(new Date(2026, 11, 25, 9, 0), 15)
+    expect(day.some(a => a.role === 'Reindeer Rubdown Team')).toBe(true)
+    expect(day.filter(a => BUILD_UP.test(a.what + a.why))).toEqual([])
+    const after = sample(new Date(2026, 11, 27, 0, 0), 24)
+    expect(after.some(a => a.role === 'Sleigh Mechanic')).toBe(true)
+    expect(after.filter(a => BUILD_UP.test(a.what + a.why))).toEqual([])
+  })
+  it('keeps alerts in step with the phase', () => {
+    const titles = (d: Date) => Array.from({ length: 30 }, (_, w) =>
+      workshopAlerts(new Date(d.getTime() + w * ALERT_WINDOW_MS), 3).map(a => a.title)).flat()
+    const night = titles(new Date(2026, 11, 24, 18))
+    expect(night).toContain('Santa is airborne')
+    expect(night.some(t => /sleeps to go|toy count|capacity/.test(t))).toBe(false)
+    expect(titles(new Date(2026, 11, 25, 9))).not.toContain('Santa is airborne')
+  })
+  it('fills Christmas Day and the days after on the schedule', () => {
+    expect(scheduleFor(new Date(2026, 11, 25)).length).toBeGreaterThanOrEqual(12)
+    expect(todayView(new Date(2026, 11, 25, 15), 8).length).toBeGreaterThanOrEqual(4)
+    expect(scheduleFor(new Date(2026, 11, 25)).some(i => i.title.includes('Reindeer breakfast'))).toBe(false)
+    expect(upcomingSpecials(new Date(2026, 11, 25, 20), 6)).toHaveLength(6)
   })
 })
 

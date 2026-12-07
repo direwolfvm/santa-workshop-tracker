@@ -73,7 +73,11 @@ export default function Countdown({ now }: { now: Date }) {
 
         {!c.isChristmas && (
           <div className="mt-[0.5rem] rounded-full border-2 border-gold-400/70 bg-berry-800/80 px-[1.2rem] py-[0.2rem] text-[1.25rem] font-bold text-gold-200 shadow-[0_0_1rem_rgba(225,29,46,0.6)]">
-            {c.sleeps === 1 ? '\u{1F634} Just 1 more sleep! \u{1F634}' : `\u{1F31F} ${c.sleeps} sleeps until Christmas \u{1F31F}`}
+            {c.sleeps === 1 && now.getHours() >= 18
+              ? '\u{1F6F7} Santa is on his way! Off to bed! \u{1F6F7}'
+              : c.sleeps === 1
+                ? '\u{1F634} Just 1 more sleep! \u{1F634}'
+                : `\u{1F31F} ${c.sleeps} sleeps until Christmas \u{1F31F}`}
           </div>
         )}
       </div>

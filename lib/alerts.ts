@@ -1,5 +1,6 @@
 import { makeRng } from './random'
 import { contextFor } from './feed'
+import { ALL_PHASES, fits, phaseOf, type Ctx } from './feed-words'
 import { ALERT_TEMPLATES, type Alert, type AlertTemplate, type Severity } from './alert-templates'
 
 export type { Alert, AlertCategory, Severity } from './alert-templates'
@@ -14,9 +15,10 @@ const PER_WINDOW = 3
 // Half the dealt cards, so a deck's opening and its dealt tail never overlap.
 const SEAM = 5 * PER_WINDOW // 2.5 hours
 
-function shuffledDeck(cycle: number): AlertTemplate[] {
-  const ctx = contextFor(new Date(cycle * WINDOWS_PER_CYCLE * ALERT_WINDOW_MS))
-  const deck = ALERT_TEMPLATES.filter(t => !t.when || t.when(ctx))
+const cycleCtx = (cycle: number) => contextFor(new Date(cycle * WINDOWS_PER_CYCLE * ALERT_WINDOW_MS))
+
+function shuffledDeck(cycle: number, ctx: Ctx = cycleCtx(cycle)): AlertTemplate[] {
+  const deck = ALERT_TEMPLATES.filter(t => fits(t, ctx, ALL_PHASES))
   const r = makeRng(`alert-deck:${cycle}`)
   for (let i = deck.length - 1; i > 0; i--) {
     const j = r.int(0, i)
@@ -48,14 +50,16 @@ function deckFor(cycle: number): AlertTemplate[] {
 export function workshopAlerts(now: Date, count: number): Alert[] {
   const windowIdx = Math.floor(now.getTime() / ALERT_WINDOW_MS)
   const cycle = Math.floor(windowIdx / WINDOWS_PER_CYCLE)
-  const deck = deckFor(cycle)
+  const ctx = contextFor(now)
+  // If the phase changed mid-cycle (liftoff, touchdown, midnight), deal from a
+  // deck made for this moment instead of waiting for the next cycle.
+  const deck = phaseOf(ctx) === phaseOf(cycleCtx(cycle)) ? deckFor(cycle) : shuffledDeck(cycle, ctx)
   const start = (windowIdx - cycle * WINDOWS_PER_CYCLE) * PER_WINDOW
   const picks: AlertTemplate[] = []
   for (let i = 0; picks.length < count && i < deck.length; i++) {
     const t = deck[(start + i) % deck.length]
     if (!picks.includes(t)) picks.push(t)
   }
-  const ctx = contextFor(now)
   const out = picks.map(t => {
     const idx = ALERT_TEMPLATES.indexOf(t)
     return { ...t.make(makeRng(`alert:${windowIdx}:${idx}`), ctx), id: `alert-${idx}` }

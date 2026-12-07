@@ -1,6 +1,6 @@
 import { makeRng } from './random'
 import { daysUntilChristmas } from './christmas'
-import type { Activity, Ctx, Department, Template } from './feed-words'
+import { fits, phaseOf, type Activity, type Ctx, type Department, type Template } from './feed-words'
 import { TEMPLATES } from './feed-templates'
 
 export type { Activity, Department } from './feed-words'
@@ -20,9 +20,10 @@ export function contextFor(at: Date): Ctx {
   return { daysLeft: daysUntilChristmas(at), hour: at.getHours(), weekday: at.getDay() }
 }
 
-function shuffledDeck(cycle: number): Template[] {
-  const ctx = contextFor(new Date(cycle * CYCLE_SLOTS * FEED_INTERVAL_MS))
-  const deck = TEMPLATES.filter(t => !t.when || t.when(ctx))
+const cycleCtx = (cycle: number) => contextFor(new Date(cycle * CYCLE_SLOTS * FEED_INTERVAL_MS))
+
+function shuffledDeck(cycle: number, ctx: Ctx = cycleCtx(cycle)): Template[] {
+  const deck = TEMPLATES.filter(t => fits(t, ctx))
   const r = makeRng(`deck:${cycle}`)
   for (let i = deck.length - 1; i > 0; i--) {
     const j = r.int(0, i)
@@ -52,7 +53,10 @@ export function deckFor(cycle: number): Template[] {
 export function templateForSlot(slot: number): Template {
   const cycle = Math.floor(slot / CYCLE_SLOTS)
   const pos = slot - cycle * CYCLE_SLOTS
-  const deck = deckFor(cycle)
+  // If the phase changed mid-cycle (liftoff, touchdown, midnight), switch to a
+  // deck made for this moment right away.
+  const ctx = contextFor(new Date(slot * FEED_INTERVAL_MS))
+  const deck = phaseOf(ctx) === phaseOf(cycleCtx(cycle)) ? deckFor(cycle) : shuffledDeck(cycle, ctx)
   return deck[pos % deck.length]
 }
 

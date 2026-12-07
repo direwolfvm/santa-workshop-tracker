@@ -43,10 +43,43 @@ export interface Ctx {
 
 export type Body = Omit<Activity, 'id' | 'at'>
 
+/**
+ * Where the year is: the build-up (most of the year), the flight (liftoff at
+ * 6 pm on Christmas Eve until touchdown at 9 am Christmas morning), Christmas
+ * Day at home, and the afterglow (Dec 26 to Jan 6).
+ */
+export type Phase = 'build' | 'flight' | 'christmas' | 'afterglow'
+export const ALL_PHASES: Phase[] = ['build', 'flight', 'christmas', 'afterglow']
+
+export function phaseOf(c: Ctx): Phase {
+  if ((c.daysLeft === 1 && c.hour >= 18) || (c.daysLeft === 0 && c.hour < 9)) return 'flight'
+  if (c.daysLeft === 0) return 'christmas'
+  // Dec 26 is 364 sleeps out (365 before a leap day); Jan 6 is 352 or 353.
+  if (c.daysLeft >= 352) return 'afterglow'
+  return 'build'
+}
+
+/** How far through the night's deliveries Santa is, 0 to 1, during the flight. */
+export function flightProgress(c: Ctx): number {
+  const hoursIn = (c.hour - 18 + 24) % 24
+  return Math.min(1, Math.max(0.02, (hoursIn + 0.5) / 15))
+}
+
 export interface Template {
   /** Only offered when this returns true (time of day, season, and so on). */
   when?: (ctx: Ctx) => boolean
+  /** Phases this template belongs to. Unset means the build-up only. */
+  phases?: Phase[]
   make: (r: Rng, ctx: Ctx) => Body
+}
+
+/** Whether a template fits a moment: its phase list (or the default) and its `when`. */
+export function fits(
+  t: { when?: (ctx: Ctx) => boolean; phases?: Phase[] },
+  ctx: Ctx,
+  defaultPhases: Phase[] = ['build'],
+): boolean {
+  return (t.phases ?? defaultPhases).includes(phaseOf(ctx)) && (!t.when || t.when(ctx))
 }
 
 // ---------- Seasonal and time-of-day predicates ----------
@@ -149,6 +182,17 @@ export function elf(r: Rng): string {
 }
 export function n(r: Rng, min: number, max: number): string {
   return formatNumber(r.int(min, max))
+}
+/** 850 → "850 million", 2150 → "2.15 billion". */
+export function formatMillions(m: number): string {
+  if (m >= 1000) return `${(m / 1000).toFixed(2).replace(/0$/, '')} billion`
+  return `${m} million`
+}
+/** 1st, 2nd, 3rd, 4th, 11th, 12th, 13th, 21st... */
+export function ordinal(k: number): string {
+  const tens = k % 100
+  if (tens >= 11 && tens <= 13) return `${k}th`
+  return `${k}${['th', 'st', 'nd', 'rd'][k % 10] ?? 'th'}`
 }
 export function pct(r: Rng, min = 60, max = 99): string {
   return `${r.int(min, max)}%`

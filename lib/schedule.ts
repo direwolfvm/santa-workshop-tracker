@@ -120,10 +120,12 @@ const SLOTS: Slot[] = [
     { title: 'Box-folding relay race', where: 'The Wrapping Wing', icon: '📦' },
   ] },
   { h: 15, m: 0, core: true, options: [
-    { title: 'Naughty-or-Nice list check (twice)', where: 'List Data Center', icon: '📜' },
-    { title: 'Nice List spot audit', where: 'List Verification Room', icon: '📜' },
+    { title: 'Naughty-or-Nice list check (twice)', where: 'List Data Center', icon: '📜', when: peak },
+    { title: 'Nice List spot audit', where: 'List Verification Room', icon: '📜', when: peak },
     { title: 'Kindness report review', where: 'The Checking-It-Twice Office', icon: '💌' },
-    { title: 'List cross-check with the Mailroom', where: 'List Data Center', icon: '🔁' },
+    { title: 'Thank-you note reading with Santa', where: 'Santa’s Study', icon: '💌', when: quiet },
+    { title: 'Toy idea brainstorm', where: 'The Innovation Igloo', icon: '💡', when: quiet },
+    { title: 'List cross-check with the Mailroom', where: 'List Data Center', icon: '🔁', when: peak },
   ] },
   { h: 15, m: 30, options: [
     { title: 'Ugly sweater parade', where: 'The Great Hall', icon: '🧶', when: on(5) },
@@ -157,10 +159,12 @@ const SLOTS: Slot[] = [
     { title: 'Pizza Friday', where: 'The Great Hall', icon: '🍕', when: on(5) },
   ] },
   { h: 20, m: 0, core: true, options: [
-    { title: 'Night shift wrapping begins', where: 'Wrapping Wing', icon: '🎁' },
-    { title: 'Night shift toy painting', where: 'The Paint Shop', icon: '🖌️' },
-    { title: 'Night shift letter reading', where: 'Letter Sorting Office', icon: '✉️' },
+    { title: 'Night shift wrapping begins', where: 'Wrapping Wing', icon: '🎁', when: peak },
+    { title: 'Night shift toy painting', where: 'The Paint Shop', icon: '🖌️', when: peak },
+    { title: 'Night shift letter reading', where: 'Letter Sorting Office', icon: '✉️', when: peak },
     { title: 'Evening off: board-game night', where: 'Elf Break Room', icon: '🎲', when: quiet },
+    { title: 'Evening skate under the aurora', where: 'The Ice Rink', icon: '⛸️', when: quiet },
+    { title: 'Workshop book club', where: 'The Great Hall', icon: '📚', when: quiet },
   ] },
   { h: 21, m: 0, options: [
     { title: 'Movie night', where: 'The Great Hall', icon: '🎬', when: isWeekend },
@@ -227,15 +231,37 @@ const SPECIALS: SpecialDef[] = [
   { month: 11, day: 24, h: 12, m: 0, title: 'Santa’s final route briefing', where: 'Dispatch Control', icon: '🗺️' },
   { month: 11, day: 24, h: 16, m: 30, title: 'Reindeer harnessing', where: 'Runway 25-North', icon: '🦌' },
   { month: 11, day: 24, h: 18, m: 0, title: 'LIFTOFF from the North Pole', where: 'Runway 25-North', icon: '🚀' },
+  { month: 11, day: 24, h: 19, m: 0, title: 'Tracker watch party with cocoa', where: 'The Great Hall', icon: '📺' },
+  { month: 11, day: 24, h: 21, m: 0, title: 'Lights out for kids everywhere', where: 'Your bedroom', icon: '🛏️' },
   { month: 11, day: 24, h: 23, m: 30, title: 'Estimated arrival in your neighborhood', where: 'Your rooftop', icon: '🏡' },
+  // Christmas Day (no regular routine: see dailyFor)
   { month: 11, day: 25, h: 0, m: 0, title: 'MERRY CHRISTMAS!', where: 'Everywhere', icon: '🎄' },
+  { month: 11, day: 25, h: 3, m: 0, title: 'Halfway point: Santa crosses the Atlantic', where: 'Somewhere over the ocean', icon: '🌊' },
+  { month: 11, day: 25, h: 6, m: 0, title: 'Last chimneys of the night', where: 'Pacific islands', icon: '🏝️' },
+  { month: 11, day: 25, h: 7, m: 0, title: 'Presents! Time to wake up', where: 'Under your tree', icon: '🎁' },
   { month: 11, day: 25, h: 9, m: 0, title: 'Santa touches down at the Workshop', where: 'Runway 25-North', icon: '🛬' },
+  { month: 11, day: 25, h: 10, m: 0, title: 'Reindeer rubdowns & carrot feast', where: 'Reindeer Stables', icon: '🥕' },
+  { month: 11, day: 25, h: 11, m: 0, title: 'Elf gift exchange', where: 'The Great Hall', icon: '🎁' },
+  { month: 11, day: 25, h: 12, m: 0, title: 'Santa’s nap (do not disturb)', where: 'Santa’s Study', icon: '😴' },
   { month: 11, day: 25, h: 14, m: 0, title: 'Christmas feast', where: 'The Great Hall', icon: '🍗' },
+  { month: 11, day: 25, h: 16, m: 0, title: 'Reindeer games tournament', where: 'The Snowball Courtyard', icon: '🏆' },
+  { month: 11, day: 25, h: 18, m: 0, title: 'Christmas carol sing-along', where: 'The Great Hall', icon: '🎶' },
+  { month: 11, day: 25, h: 20, m: 0, title: 'Fireside tales from tonight’s flight', where: 'The Great Hall', icon: '🔥' },
+  { month: 11, day: 25, h: 22, m: 0, title: 'Lights out: everyone sleeps in tomorrow', where: 'The Elf Dormitories', icon: '🌙' },
+  // The afterglow
   { month: 11, day: 26, h: 10, m: 0, title: 'Workshop-wide nap day', where: 'Every bunk', icon: '😴' },
+  { month: 11, day: 26, h: 14, m: 0, title: 'Sleigh post-flight inspection', where: 'Sleigh Hangar 1', icon: '🔧' },
+  { month: 11, day: 26, h: 16, m: 0, title: 'Cocoa & movie marathon', where: 'The Great Hall', icon: '🎬' },
+  { month: 11, day: 26, h: 19, m: 0, title: 'Leftovers buffet', where: 'The Great Hall', icon: '🥧' },
+  { month: 11, day: 27, h: 10, m: 0, title: 'Reindeer vacation begins', where: 'The Hoof Spa', icon: '🏖️' },
   { month: 11, day: 28, h: 11, m: 0, title: 'Thank-you note marathon begins', where: 'Mailroom 3', icon: '💌' },
+  { month: 11, day: 29, h: 10, m: 0, title: 'Flight debrief with Santa', where: 'Dispatch Control', icon: '🗺️' },
+  { month: 11, day: 30, h: 9, m: 0, title: 'Toy repair desk opens', where: 'Assembly Hall B', icon: '🛠️' },
   { month: 11, day: 31, h: 23, m: 59, title: 'New Year’s Eve aurora party', where: 'Workshop Watchtower', icon: '🎆' },
   // The rest of the year
   { month: 0, day: 1, h: 10, m: 0, title: 'New Year pancake breakfast', where: 'The Great Hall', icon: '🥞' },
+  { month: 0, day: 2, h: 13, m: 0, title: 'New Year sledding race', where: 'Peppermint Hill', icon: '🛷' },
+  { month: 0, day: 4, h: 10, m: 0, title: 'Nice List reset (everyone starts fresh)', where: 'List Data Center', icon: '📜' },
   { month: 0, day: 6, h: 16, m: 0, title: 'Twelfth Night cake & decorations down', where: 'The Great Hall', icon: '🎂' },
   { month: 0, day: 15, h: 9, m: 0, title: 'Next year’s toy design kickoff', where: 'Design Studio', icon: '✏️' },
   { month: 1, day: 14, h: 12, m: 0, title: 'Reindeer valentines exchange', where: 'Reindeer Stables', icon: '💝' },
@@ -277,8 +303,10 @@ function adventItem(day: Date): ScheduleItem[] {
 
 function dailyFor(day: Date, r: Rng): ScheduleItem[] {
   const ctx: DayCtx = { weekday: day.getDay(), month: day.getMonth(), date: day.getDate() }
-  // Christmas Eve, Christmas Day and the day after have their own rhythm.
+  // Christmas Eve and the day after keep only breakfast and lunch; Christmas
+  // Day has no routine at all, just its own events.
   const holiday = ctx.month === 11 && ctx.date >= 24 && ctx.date <= 26
+  if (ctx.month === 11 && ctx.date === 25) return []
   const out: ScheduleItem[] = []
   for (const slot of SLOTS) {
     // Draw the same numbers whether or not the slot runs, so one slot's
