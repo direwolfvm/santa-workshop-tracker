@@ -236,7 +236,6 @@ const SPECIALS: SpecialDef[] = [
   { month: 11, day: 24, h: 23, m: 30, title: 'Estimated arrival in your neighborhood', where: 'Your rooftop', icon: '🏡' },
   // Christmas Day (no regular routine: see dailyFor)
   { month: 11, day: 25, h: 0, m: 0, title: 'MERRY CHRISTMAS!', where: 'Everywhere', icon: '🎄' },
-  { month: 11, day: 25, h: 3, m: 0, title: 'Halfway point: Santa crosses the Atlantic', where: 'Somewhere over the ocean', icon: '🌊' },
   { month: 11, day: 25, h: 6, m: 0, title: 'Last chimneys of the night', where: 'Pacific islands', icon: '🏝️' },
   { month: 11, day: 25, h: 7, m: 0, title: 'Presents! Time to wake up', where: 'Under your tree', icon: '🎁' },
   { month: 11, day: 25, h: 9, m: 0, title: 'Santa touches down at the Workshop', where: 'Runway 25-North', icon: '🛬' },

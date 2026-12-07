@@ -3,21 +3,18 @@ import {
   COOKIES, COUNTRIES, REINDEER, ROUTE_LEGS, TOYS, TRAINEE_REINDEER,
   elf, flightProgress, formatMillions, n, pct,
 } from './feed-words'
+import { presentsDelivered } from './santa-route'
 
 // Feed items for the big night and after: the flight itself (6 pm Christmas
 // Eve to 9 am Christmas morning), Christmas Day at home, and the afterglow
 // (Dec 26 to Jan 6). See phaseOf in feed-words.
 
-/** Presents delivered so far tonight, in millions, rising through the night. */
-function delivered(progress: number, jitter: number): number {
-  return Math.round(progress * 2_200 * (0.97 + jitter * 0.06))
-}
 
 const flight: Template[] = [
   { phases: ['flight'], make: (r, ctx) => ({
     who: elf(r), role: 'Santa Tracker', icon: '📡', department: 'Logistics',
     what: r.pick([
-      `Sleigh is over the ${r.pick(ROUTE_LEGS)}; ${formatMillions(delivered(flightProgress(ctx), r.next()))} presents delivered so far`,
+      `Sleigh is over the ${r.pick(ROUTE_LEGS)}; ${formatMillions(presentsDelivered(flightProgress(ctx)))} presents delivered so far`,
       `Santa just left ${r.pick(COUNTRIES)} with a cookie in each hand`,
       `Speed check: ${n(r, 1500, 6500)} miles per second between rooftops, steady`,
       `Route is ${Math.round(flightProgress(ctx) * 100)}% complete and right on schedule`,

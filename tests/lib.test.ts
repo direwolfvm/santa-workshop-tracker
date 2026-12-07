@@ -4,6 +4,7 @@ import { countdown, christmasTarget } from '@/lib/christmas'
 import { activityForSlot, recentActivities, templateForSlot, deckFor, contextFor, currentSlot, CYCLE_SLOTS, DEPARTMENT_COLORS, FEED_INTERVAL_MS } from '@/lib/feed'
 import { TEMPLATES } from '@/lib/feed-templates'
 import { phaseOf } from '@/lib/feed-words'
+import { routeFor, santaPosition, trailPath } from '@/lib/santa-route'
 import { scheduleFor, todayView, upcomingSpecials } from '@/lib/schedule'
 import { ALERT_WINDOW_MS, flightStatus, weatherAlert, workshopAlerts } from '@/lib/alerts'
 
@@ -100,6 +101,42 @@ describe('after the countdown hits zero', () => {
     expect(todayView(new Date(2026, 11, 25, 15), 8).length).toBeGreaterThanOrEqual(4)
     expect(scheduleFor(new Date(2026, 11, 25)).some(i => i.title.includes('Reindeer breakfast'))).toBe(false)
     expect(upcomingSpecials(new Date(2026, 11, 25, 20), 6)).toHaveLength(6)
+  })
+})
+
+describe('santa tracker route', () => {
+  const route = routeFor(2026)
+  it('visits every stop in the hour after its own local midnight, in order', () => {
+    const dc = route.find(s => s.name.startsWith('Washington'))!
+    // Stops sharing a time zone are spread across its hour after midnight.
+    expect(dc.at - Date.UTC(2026, 11, 25, 5)).toBeGreaterThanOrEqual(0)
+    expect(dc.at - Date.UTC(2026, 11, 25, 5)).toBeLessThan(3600_000)
+    for (let i = 1; i < route.length; i++) expect(route[i].at).toBeGreaterThan(route[i - 1].at)
+  })
+  it('flies steadily west with no jumps between stops', () => {
+    for (let i = 1; i < route.length; i++) {
+      const step = route[i].ulon - route[i - 1].ulon
+      expect(Math.abs(step)).toBeLessThan(80)
+    }
+  })
+  it('waits at the Pole, flies, then comes home', () => {
+    expect(santaPosition(new Date(Date.UTC(2026, 11, 24, 6))).status).toBe('preparing')
+    const mid = santaPosition(new Date(Date.UTC(2026, 11, 25, 5)))
+    expect(mid.status).toBe('flying')
+    expect(mid.last?.utc).toBe(-5)
+    expect(santaPosition(new Date(Date.UTC(2026, 11, 25, 12, 30))).status).toBe('homeward')
+    expect(santaPosition(new Date(Date.UTC(2026, 11, 25, 15))).status).toBe('home')
+    let prev = -1
+    for (let h = 0; h < 36; h += 0.25) {
+      const p = santaPosition(new Date(Date.UTC(2026, 11, 24, 6) + h * 3600_000)).progress
+      expect(p).toBeGreaterThanOrEqual(prev)
+      prev = p
+    }
+  })
+  it('never draws the trail across the whole map', () => {
+    const d = trailPath(santaPosition(new Date(Date.UTC(2026, 11, 25, 15))).trail)
+    const pts = [...d.matchAll(/([ML])([\d.]+),([\d.]+)/g)].map(m => ({ op: m[1], x: +m[2] }))
+    for (let i = 1; i < pts.length; i++) if (pts[i].op === 'L') expect(Math.abs(pts[i].x - pts[i - 1].x)).toBeLessThan(181)
   })
 })
 

@@ -8,12 +8,24 @@ import Alerts from '@/components/Alerts'
 import { LightString, Snowfall } from '@/components/Decorations'
 import WakeLockButton from '@/components/WakeLockButton'
 import ThemeToggle from '@/components/ThemeToggle'
+import SantaTracker from '@/components/SantaTracker'
+import { contextFor } from '@/lib/feed'
+import { phaseOf } from '@/lib/feed-words'
 
+/**
+ * The current time, ticking every second. For previews, ?at=2026-12-24T22:00
+ * starts the board's clock at that local time instead (and it keeps ticking).
+ */
 function useNow(): Date | null {
   const [now, setNow] = useState<Date | null>(null)
   useEffect(() => {
-    setNow(new Date())
-    const t = setInterval(() => setNow(new Date()), 1000)
+    let offset = 0
+    const at = new URLSearchParams(window.location.search).get('at')
+    const start = at ? new Date(at).getTime() : NaN
+    if (!Number.isNaN(start)) offset = start - Date.now()
+    const tick = () => setNow(new Date(Date.now() + offset))
+    tick()
+    const t = setInterval(tick, 1000)
     return () => clearInterval(t)
   }, [])
   return now
@@ -39,10 +51,15 @@ export default function Page() {
           <Countdown now={now} />
           <div className="flex min-h-0 flex-1 flex-col gap-[0.9rem] p-[0.9rem]">
             <ActivityFeed now={now} />
-            <div className="flex min-h-0 flex-[1.25] gap-[0.9rem]">
-              <Schedule now={now} />
-              <Alerts now={now} />
-            </div>
+            {/* During the flight the tracker takes the schedule and alerts' place. */}
+            {phaseOf(contextFor(now)) === 'flight' ? (
+              <SantaTracker now={now} />
+            ) : (
+              <div className="flex min-h-0 flex-[1.25] gap-[0.9rem]">
+                <Schedule now={now} />
+                <Alerts now={now} />
+              </div>
+            )}
           </div>
           <footer className="relative flex shrink-0 items-center justify-center px-[0.9rem] pb-[0.4rem]">
             <span className="absolute left-[0.9rem] top-1/2 -translate-y-[60%]">

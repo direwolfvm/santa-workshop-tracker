@@ -1,5 +1,6 @@
 import { makeRng } from './random'
 import { daysUntilChristmas } from './christmas'
+import { santaPosition } from './santa-route'
 import { fits, phaseOf, type Activity, type Ctx, type Department, type Template } from './feed-words'
 import { TEMPLATES } from './feed-templates'
 
@@ -17,7 +18,10 @@ export const CYCLE_SLOTS = 60
 const SEAM = 12
 
 export function contextFor(at: Date): Ctx {
-  return { daysLeft: daysUntilChristmas(at), hour: at.getHours(), weekday: at.getDay() }
+  const daysLeft = daysUntilChristmas(at)
+  const ctx: Ctx = { daysLeft, hour: at.getHours(), weekday: at.getDay() }
+  if (daysLeft <= 1) ctx.flight = santaPosition(at).progress
+  return ctx
 }
 
 const cycleCtx = (cycle: number) => contextFor(new Date(cycle * CYCLE_SLOTS * FEED_INTERVAL_MS))

@@ -39,6 +39,8 @@ export interface Ctx {
   hour: number
   /** 0 = Sunday. */
   weekday: number
+  /** How far along Santa's route is tonight, 0 to 1 (see lib/santa-route). */
+  flight?: number
 }
 
 export type Body = Omit<Activity, 'id' | 'at'>
@@ -61,6 +63,7 @@ export function phaseOf(c: Ctx): Phase {
 
 /** How far through the night's deliveries Santa is, 0 to 1, during the flight. */
 export function flightProgress(c: Ctx): number {
+  if (c.flight !== undefined) return Math.max(0.02, c.flight)
   const hoursIn = (c.hour - 18 + 24) % 24
   return Math.min(1, Math.max(0.02, (hoursIn + 0.5) / 15))
 }

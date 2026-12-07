@@ -42,6 +42,12 @@
     --hero-label: #ffe27a;
     --flake: #ffffff;
     --flake-glow: rgba(255, 255, 255, 0.8);
+    --map-ocean: #0b1d45;
+    --map-land: #1d5a3a;
+    --map-edge: rgba(61, 220, 132, 0.55);
+    --map-grid: rgba(169, 214, 255, 0.12);
+    --map-trail: #ffd23f;
+    --map-label: #ffe27a;
   }
 
   /* Snow day: white panels, navy ink, deeper reds/greens/golds for contrast. */
@@ -83,6 +89,12 @@
     --hero-label: #13203f;
     --flake: #b9d4f0;
     --flake-glow: rgba(90, 130, 180, 0.45);
+    --map-ocean: #cfe2f6;
+    --map-land: #fbfdff;
+    --map-edge: #7d9fc4;
+    --map-grid: rgba(19, 32, 63, 0.08);
+    --map-trail: #c8900a;
+    --map-label: #7a5200;
   }
 
   html {
@@ -103,6 +115,15 @@
 }
 
 @layer components {
+  .santa-glow {
+    animation: santa-glow 1.6s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  @keyframes santa-glow {
+    0%, 100% { opacity: 0.85; transform: scale(1); }
+    50% { opacity: 0.35; transform: scale(1.6); }
+  }
   .gold-text {
     background: var(--gold-text);
     -webkit-background-clip: text;
